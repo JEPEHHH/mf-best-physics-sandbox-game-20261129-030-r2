@@ -1,5 +1,7 @@
 # Grainfall — a falling-grain physics sandbox
 
+[![rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/JEPEHHH/mf-best-physics-sandbox-game-20261129-030-r2/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300/leaderboard)
+[![reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/JEPEHHH/mf-best-physics-sandbox-game-20261129-030-r2/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300)
 [![make.fun · best-physics-sandbox-game-20261129-0300](https://make.fun/badge/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300)
 
 Grainfall is a browser sandbox where the sand really flows: a grid of grains, each one
