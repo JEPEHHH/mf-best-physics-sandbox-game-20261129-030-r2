@@ -42,7 +42,7 @@ export const PALETTE = Object.freeze({
 
 /** Materials. `key` doubles as the hotkey, 1-7. */
 export const MATERIALS = Object.freeze([
-  { key: 'sand', name: 'Sand', kind: 'granule', hue: 41, sat: 84, light: 63, hueSpread: 10, lightSpread: 11, density: 1.0, flux: 0.42, tint: '#efb75e' },
+  { key: 'sand', name: 'Sand', kind: 'granule', hue: 42, sat: 86, light: 64, hueSpread: 13, lightSpread: 16, density: 1.0, flux: 0.42, tint: '#efb75e' },
   { key: 'water', name: 'Water', kind: 'liquid', hue: 199, sat: 78, light: 60, hueSpread: 13, lightSpread: 9, density: 0.62, flux: 0.34, tint: '#45c6ff' },
   { key: 'wood', name: 'Wood', kind: 'solid', hue: 27, sat: 56, light: 41, hueSpread: 7, lightSpread: 7, density: 0.8, flux: 0.1, grain: '#b98a55', tint: '#c08850' },
   { key: 'stone', name: 'Stone', kind: 'solid', hue: 220, sat: 15, light: 48, hueSpread: 7, lightSpread: 12, density: 1.0, flux: 0.06, grain: '#8b9bb6', tint: '#7c8aa3' },

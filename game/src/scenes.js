@@ -6,7 +6,15 @@ import { STAGE, MATERIALS, MATERIAL_INDEX, SHOT_STEPS, STAGE_SEED } from './conf
 import { createSandbox } from './sandbox.js';
 import { makeRandom } from './mathlib.js';
 
-const id = (key) => MATERIAL_INDEX[key] + 1;
+function fireAt(sandbox, col, row, size = 4) {
+  const fire = MATERIAL_INDEX.fire + 1;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      if (sandbox.random() < 0.4) continue;
+      sandbox.write(sandbox.index(col + x, row - y), fire, 20 + Math.floor(sandbox.random() * 22));
+    }
+  }
+}
 
 function fill(sandbox, col, row, width, height, key, jitter = 0) {
   const id = MATERIAL_INDEX[key] + 1;
@@ -160,13 +168,13 @@ export function sceneBlast(seed = STAGE_SEED) {
 
   // The charge that fires: light it and let the chain run.
   const charge = sandbox.index(col(806), base - 12);
-  sandbox.write(charge, id('fire'), 30);
+  sandbox.write(charge, MATERIAL_INDEX.fire + 1, 30);
 
   sandbox.pointer = { col: col(880), row: row(320), inside: true };
   return { sandbox, steps: SHOT_STEPS.blast, brush: 9, caption: 'Blast' };
 }
 
-/** 03-tower: a tall stone-and-steel tower toppling into its own rubble. */
+/** 04-tower: a stone-and-steel tower mid-fall, broken in two, rubble and fire below. */
 export function sceneTower(seed = STAGE_SEED) {
   const sandbox = createSandbox(seed);
   const col = (x) => Math.round(x / sandbox.cell);
@@ -176,29 +184,44 @@ export function sceneTower(seed = STAGE_SEED) {
   fill(sandbox, 1, base - 3, sandbox.cols - 2, 3, 'stone');
   fill(sandbox, 1, base - 1, sandbox.cols - 2, 1, 'sand');
 
-  // Tower: offset columns, steel lintels, ice windows.
-  for (let level = 0; level < 9; level += 1) {
-    const y = base - 8 - level * 9;
-    const lean = Math.round(level * 0.9);
-    const width = 34 - level * 2;
-    fill(sandbox, col(500) + lean, y - 7, 3, 7, 'stone', 0);
-    fill(sandbox, col(500) + lean + width - 3, y - 7, 3, 7, 'stone', 0);
-    if (level % 2 === 0) fill(sandbox, col(500) + lean, y - 2, width, 2, 'steel', 0);
-    else fill(sandbox, col(500) + lean + 6, y - 5, width - 12, 3, 'ice', 0.1);
+  // The stump still standing, its parapet gone, timber scaffolding clinging to it.
+  fill(sandbox, col(470), base - 44, 58, 40, 'stone', 0.02);
+  fill(sandbox, col(470), base - 44, 5, 40, 'wood', 0.05);
+  fill(sandbox, col(523), base - 44, 5, 40, 'wood', 0.05);
+  for (let level = 0; level < 4; level += 1) {
+    const y = base - 10 - level * 9;
+    fill(sandbox, col(482) + level, y - 3, 30 - level * 2, 2, 'steel', 0);
+    fill(sandbox, col(486) + level, y - 7, 20 - level * 2, 3, 'ice', 0.12);
   }
-  // The topple: the top five storeys already swung right, rubble below.
-  fill(sandbox, col(600), base - 60, 40, 26, 'stone', 0.35);
-  fill(sandbox, col(660), base - 40, 34, 18, 'stone', 0.45);
-  fill(sandbox, col(560), base - 12, 50, 9, 'stone', 0.5);
-  for (const [x, y, w, h] of [[630, 120, 20, 3], [700, 170, 16, 3], [560, 220, 18, 3], [740, 260, 14, 3]]) {
-    fill(sandbox, col(x), row(y), w, h, 'wood', 0.1);
-  }
-  // Timber scaffolds leaning away from the fall.
-  fill(sandbox, col(460), base - 30, 2, 30, 'wood');
-  fill(sandbox, col(430), base - 26, 2, 26, 'wood');
 
-  sandbox.pointer = { col: col(660), row: row(200), inside: true };
-  return { sandbox, steps: SHOT_STEPS.tower, brush: 9, caption: 'Tower' };
+  // The upper storeys have broken away and rolled right; the debris field below.
+  const lumps = [
+    [560, base - 52, 46, 20, 0.1], [588, base - 30, 34, 16, 0.25], [612, base - 72, 26, 14, 0.2],
+    [640, base - 34, 40, 14, 0.35], [690, base - 20, 44, 12, 0.45], [700, base - 50, 30, 12, 0.3],
+    [520, base - 6, 80, 6, 0.4], [600, base - 8, 90, 7, 0.45], [740, base - 10, 70, 8, 0.5],
+    [596, base - 108, 58, 26, 0.16], [700, base - 96, 34, 16, 0.3],
+  ];
+  for (const [x, y, w, h, jitter] of lumps) fill(sandbox, col(x), row(y) , w, h, 'stone', jitter);
+
+  // Thrown planks, steel girders and shards still in the air.
+  for (const [x, y, w, h, key] of [
+    [620, 210, 26, 3, 'wood'], [560, 260, 20, 3, 'wood'], [700, 240, 22, 3, 'wood'],
+    [660, 150, 34, 2, 'steel'], [760, 180, 26, 2, 'steel'], [500, 300, 18, 3, 'wood'],
+    [600, 120, 16, 4, 'stone'], [640, 300, 12, 3, 'ice'],
+  ]) fill(sandbox, col(x), row(y), w, h, key, 0);
+
+  // The fire front in the rubble and the smoke above it.
+  for (const [x, y] of [[580, 4], [598, 6], [606, 3], [626, 5], [664, 3], [688, 6], [700, 12], [520, 4], [744, 5]]) {
+    fireAt(sandbox, col(x), base - y);
+  }
+
+  // Dust shaken off the falling slab.
+  for (const [x, y] of [[600, 56], [624, 70], [660, 62], [690, 78], [712, 58]]) {
+    fill(sandbox, col(x), base - y, 7, 3, 'sand', 0.55);
+  }
+
+  sandbox.pointer = { col: col(660), row: row(210), inside: true };
+  return { sandbox, steps: SHOT_STEPS.tower, brush: 9, caption: 'Tower collapse' };
 }
 
 export const SCENE_BUILDERS = {

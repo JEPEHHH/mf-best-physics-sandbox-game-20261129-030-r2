@@ -112,8 +112,8 @@ numbers();
 if (sceneParam) {
   draw();
   draw();
-  window.__shotReady = true;
   window.__stageGrains = sandbox.total;
+  window.__shotReady = true;
 } else {
   requestAnimationFrame(loop);
 }

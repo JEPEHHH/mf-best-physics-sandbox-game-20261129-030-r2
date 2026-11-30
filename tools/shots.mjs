@@ -1,7 +1,7 @@
 // Screenshot pass: opens every staged scene in headless Chrome through a loopback-only
 // static server (the game itself still loads nothing over the network), paints it at
-// 1280x480 and writes a PNG into screenshots/. Run: node tools/shots.mjs
-// Rendered PNGs stay out of the dossier's carousel: main.ts crops them to 1280x480.
+// 1280x480 and writes a JPEG into screenshots/. Run: node tools/shots.mjs
+// JPEG keeps every shot far under the 256 KiB cap; main.ts only bands other shapes.
 
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -87,10 +87,10 @@ for (const sceneId of sceneIds) {
   const faults = await send('Runtime.evaluate', { expression: 'JSON.stringify(window.__gameErrors || [])', returnByValue: true });
   errors.push(faults.result.value);
   if (!ready.result.value) throw new Error(`scene ${sceneId} not ready, errors ${faults.result.value}`);
-  const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-  writeFileSync(join(outDir, `${sceneId}.png`), Buffer.from(shot.data, 'base64'));
+  const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85, captureBeyondViewport: false });
+  writeFileSync(join(outDir, `${sceneId}.jpg`), Buffer.from(shot.data, 'base64'));
   const grains = await send('Runtime.evaluate', { expression: 'window.__stageGrains', returnByValue: true });
-  console.log(`${sceneId}: ${grains.result.value} grains, errors ${faults.result.value}`);
+  console.log(`${sceneId}: ${grains.result.value} grains, ${Math.round(shot.data.length * 0.75)} bytes, errors ${faults.result.value}`);
 }
 
 socket.close();

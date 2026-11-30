@@ -18,14 +18,17 @@
   #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
   #hud { position: fixed; inset: 0; pointer-events: none; }
   .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; backdrop-filter: blur(7px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); pointer-events: auto; }
-  #brand { position: fixed; top: 14px; left: 14px; padding: 10px 14px 11px; display: flex; flex-direction: column; gap: 2px; }
-  #brand b { font-size: 16px; letter-spacing: 0.16em; text-transform: uppercase; }
-  #brand b span { color: var(--accent); }
-  #brand small { color: var(--dim); font-size: 11px; letter-spacing: 0.04em; }
+  #brand { position: fixed; left: 14px; bottom: 14px; width: 262px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  #brand .box { padding: 2px 4px 6px; display: flex; flex-direction: column; gap: 4px; }
+  #brand .box b { font-size: 17px; letter-spacing: 0.18em; text-transform: uppercase; }
+  #brand .box b span { color: var(--accent); }
+  #brand .box small { color: var(--accent); font: 10px ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+  #brand .box em { color: var(--dim); font: 11px/1.5 ui-sans-serif, system-ui, sans-serif; font-style: normal; }
+  .pal-label { color: #5b6e91; font: 9px ui-monospace, monospace; letter-spacing: 0.22em; text-transform: uppercase; padding-left: 3px; }
   #stats { position: fixed; top: 14px; right: 14px; padding: 9px 13px; display: flex; gap: 14px; font: 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); }
   #stats b { color: var(--ink); font-weight: 600; }
-  #stats .live { color: var(--good, #66e6a5); }
-  #palette { position: fixed; left: 14px; bottom: 14px; width: 236px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  #stats .live { color: #66e6a5; }
+  #palette { padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .tile { position: relative; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid transparent; border-radius: 7px; background: rgba(255, 255, 255, 0.03); color: var(--dim); font: inherit; text-align: left; cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease; }
   .tile:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); transform: translateY(-1px); }
   .tile.on { border-color: var(--swatch); background: rgba(79, 195, 255, 0.12); color: #fff; box-shadow: 0 0 0 1px var(--swatch), 0 0 16px -2px var(--swatch); }
@@ -34,12 +37,12 @@
   .tile .count { font: 11px ui-monospace, monospace; color: var(--dim); }
   .tile.rich .count { color: var(--ink); }
   .tile .key { position: absolute; top: 2px; right: 4px; font: 9px ui-monospace, monospace; color: #4d5f80; }
-  #rail { position: fixed; left: 258px; bottom: 14px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
-  .tool { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid transparent; border-radius: 7px; background: rgba(255, 255, 255, 0.03); color: var(--dim); font: inherit; font-weight: 600; cursor: pointer; }
+  #rail { padding: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+  .tool { justify-content: center; padding: 6px 4px; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 7px; background: rgba(255, 255, 255, 0.03); color: var(--dim); font: 600 11px ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
   .tool:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
-  .tool.on { border-color: var(--warm); color: #fff; background: rgba(255, 182, 72, 0.14); }
-  .tool .key { font: 10px ui-monospace, monospace; color: #4d5f80; }
-  #brushbox { position: fixed; left: 14px; bottom: 250px; padding: 8px 10px; display: flex; align-items: center; gap: 9px; color: var(--dim); font: 11px ui-monospace, monospace; }
+  .tool.on { border-color: var(--warm); color: #fff; background: rgba(255, 182, 72, 0.16); }
+  .tool .key { display: none; }
+  #brushbox { padding: 5px 9px; display: flex; align-items: center; gap: 9px; justify-content: space-between; color: var(--dim); font: 11px ui-monospace, monospace; }
   #brushbox button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.04); color: var(--ink); font: 14px/1 ui-monospace, monospace; cursor: pointer; }
   #brushbox button:hover { background: rgba(79, 195, 255, 0.16); }
   #active { font-weight: 700; color: var(--ink); }
@@ -48,17 +51,21 @@
   #hints kbd { color: var(--ink); font: 10px ui-monospace, monospace; border: 1px solid var(--edge); border-radius: 4px; padding: 1px 4px; }
   #paused { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 30px; letter-spacing: 0.3em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8); }
   #paused[hidden] { display: none; }
-  @media (max-width: 760px) { #hints, #scene { display: none; } #palette { width: 190px; } #rail { left: 212px; } #brushbox { bottom: 262px; } }
+  @media (max-width: 760px) { #hints, #scene { display: none; } #brand { width: 200px; } }
 </style>
 </head>
 <body>
 <canvas id="canvas" aria-label="Grainfall physics sandbox. Click to pour sand, right-hand panel lists nine materials."></canvas>
 <div id="hud">
-  <div id="brand" class="panel"><b>Grain<span>fall</span></b><small>physics sandbox · 9 materials · pour, build, burn</small></div>
+  <div id="brand" class="panel">
+      <div class="box"><b>Grain<span>fall</span></b><small>falling-grain physics sandbox · 9 materials</small>
+        <em>Pour sand, water, lava and fire. Stack stone, ice and steel. Drop TNT and watch the chain reaction.</em></div>
+      <div class="pal-label">materials · 1-9</div>
+  <div id="palette" role="toolbar" aria-label="Materials"></div>
+  <div id="rail" role="toolbar" aria-label="Tools"></div>
+  <div id="brushbox"><button id="size-down" type="button" aria-label="smaller brush">−</button><span id="brush">brush 7</span><button id="size-up" type="button" aria-label="bigger brush">+</button></div>
+  </div>
   <div id="stats" class="panel"><span>fps <b id="fps">60</b></span><span>grains <b id="grains" class="live">0</b></span><span>now <b id="active">Sand</b></span></div>
-  <div id="brushbox" class="panel"><button id="size-down" type="button" aria-label="smaller brush">−</button><span id="brush">brush 7</span><button id="size-up" type="button" aria-label="bigger brush">+</button></div>
-  <div id="palette" class="panel" role="toolbar" aria-label="Materials"></div>
-  <div id="rail" class="panel" role="toolbar" aria-label="Tools"></div>
   <div id="scene" aria-live="polite">dune collapse</div>
   <div id="hints" class="panel">
     <kbd>1</kbd>–<kbd>9</kbd> material · <kbd>[</kbd> <kbd>]</kbd> brush<br>

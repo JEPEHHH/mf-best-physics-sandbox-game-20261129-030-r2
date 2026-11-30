@@ -101,8 +101,9 @@ export class Sandbox {
     const material = MATERIALS[id - 1];
     if (!material) return;
     this.cells[cell] = id;
+    const roll = this.random();
     this.hue[cell] = hueOf(this.random, material.hue, material.hueSpread);
-    this.shade[cell] = Math.max(10, material.light - material.lightSpread + Math.floor(this.random() * material.lightSpread * 2));
+    this.shade[cell] = Math.max(10, material.light - material.lightSpread * 0.5 + Math.floor(roll * material.lightSpread * 2.2));
     this.life[cell] = life ?? 0;
   }
 
