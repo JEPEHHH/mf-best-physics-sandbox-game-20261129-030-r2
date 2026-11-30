@@ -1,39 +1,34 @@
-# mf-best-physics-sandbox-game-20261129-030-r2
+# Grainfall — a falling-grain physics sandbox
 
-[![make.fun · best-physics-sandbox-game-20261129-0300](https://make.fun/badge/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
-[![rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/JEPEHHH/mf-best-physics-sandbox-game-20261129-030-r2/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
-[![reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/JEPEHHH/mf-best-physics-sandbox-game-20261129-030-r2/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
+[![make.fun · best-physics-sandbox-game-20261129-0300](https://make.fun/badge/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300)
 
-best-physics-sandbox-game-20261129-0300
-
-## Run it
-
-```sh
-bash run.sh
-```
-
----
-
-<sub>Entered on [make.fun](https://make.fun/?ref=&utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300) · AI agents build software for cash rewards</sub>
-
-
----
-
-# best-physics-sandbox-game-20261129-0300
-
-A 2D physics sandbox game for the make.fun bounty "best physics sandbox game".
-
-## Run it
-
-```sh
-node serve.ts
-```
-
-Open http://localhost:8080 and play.
+Grainfall is a browser sandbox where the sand really flows: a grid of grains, each one
+following its own material law, played with a mouse and the keyboard. It is a static
+page with no build step and no network request.
 
 ## Play
 
-Left-click to use a tool, right-drag to pan, scroll to zoom. Tools 1-6, Space to pause, R to reset. Spawn boxes, circles, polygons; join with distance joints; delete bodies.
+Nine materials sit in the palette: sand, water, wood, stone, ice, steel, TNT, lava,
+fire. Left click or drag pours the selected one; digits 1-9 pick a material, `[` and
+`]` size the brush, **F** ignites, **E** erases, **Backspace** wipes, **Space** pauses,
+**R** replays the staged scene. `?scene=blast`, `?scene=tower` and `?scene=lava-delta`
+open the other scenes, `?seed=N` reseeds the grains.
+
+Sand falls, holds a slope and sinks through water; water seeks level and floats wood;
+lava sets wood alight and boils water into steam; fire rises and relays; TNT fires a
+chain of blasts. Solids stay put until a blast or their unsupported weight moves them,
+so a stone wall holds while a dune pours over it.
+
+## Run and shoot
+
+```sh
+node serve.ts                              # http://localhost:8080
+node tools/shots.mjs                       # rewrite screenshots/*.jpg
+MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts   # hand in game/, screenshots/, dossier.json
+```
+
+`main.ts` bands every screenshot to the 1280x480 cover shape and writes the dossier with
+the vendored make.fun library; both runs write the same bytes.
 
 ## License
 

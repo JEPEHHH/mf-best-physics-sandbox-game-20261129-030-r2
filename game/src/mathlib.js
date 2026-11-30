@@ -1,5 +1,5 @@
-// Small pure helpers shared by the simulation, scenes and painter: a seeded random
-// generator, clamps and hash colours. Nothing here touches the DOM.
+// Small pure helpers shared by the simulation, the scenes and the painter: a seeded
+// random generator, clamps and hue jitter. Nothing here touches the DOM.
 
 /** mulberry32: a fixed seed replays the same scene on every render. */
 export function makeRandom(seed) {
@@ -13,32 +13,22 @@ export function makeRandom(seed) {
   };
 }
 
+/** Keep a number inside a low and a high bound. */
 export function clamp(value, low, high) {
   return value < low ? low : value > high ? high : value;
 }
 
-/** Hue jitter around a material's base hue, kept inside 0-359. */
+/** Hue jitter around a material's base hue, wrapped back inside 0-359. */
 export function hueOf(random, base, spread) {
-  const shifted = base + (random() * 2 - 1) * spread;
-  return ((shifted % 360) + 360) % 360;
+  return (((base + (random() * 2 - 1) * spread) % 360) + 360) % 360;
 }
 
-/** Frames a held cell should stay alight: wood burns long, dry grass quick. */
+/** Frames a held cell should stay alight: a slow-burning material lasts longest. */
 export function burnFrames(random, min, max) {
   return min + Math.floor(random() * (max - min));
 }
 
-/** Seconds -> frame count at 60 Hz, rounded, floored at one frame. */
-export function touchTime(seconds) {
-  return Math.max(1, Math.round(seconds * 60));
-}
-
-/** Quick exponential easing for camera pull-in. */
-export function ease(current, target, amount) {
-  return current + (target - current) * amount;
-}
-
-/** Format an integer with thin separators for the HUD. */
+/** Integer separators for HUD counts, so 14139 reads as 14 139. */
 export function thousands(value) {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
