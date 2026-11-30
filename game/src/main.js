@@ -6,7 +6,7 @@
 // instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
 
 import { createWorld } from './world.js';
-import { createInput } from './input.js';
+import { createInput, ACTION_PAUSE, ACTION_RESET } from './input.js';
 import { createRenderer, SCREEN_TITLE, SCREEN_PLAY, SCREEN_PAUSED } from './render.js';
 import { Random } from './math.js';
 import { FIELD, STEP, MAX_FRAME, SHOT_SEED, SHOT_START_STEPS, SHOT_PLAY_STEPS, SHOT_END_STEPS } from './config.js';
@@ -22,6 +22,19 @@ const status = document.getElementById('status');
 const world = createWorld();
 const renderer = createRenderer(canvas);
 const input = createInput(canvas, world);
+
+const toolbar = document.getElementById('toolbar');
+if (toolbar) {
+  toolbar.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-tool]');
+    if (!button) return;
+    const tool = button.dataset.tool;
+    input.setTool(tool);
+    toolbar.querySelectorAll('button[data-tool]').forEach((candidate) => {
+      candidate.classList.toggle('active', candidate === button);
+    });
+  });
+}
 
 const random = new Random(seed);
 
@@ -41,16 +54,20 @@ function saveBest(value) {
   }
 }
 
-function runShot(name) {
+// The staged scene for the screenshots: a small tower the player builds, launched into the air.
+function stageTower(launch) {
   world.reset();
-  if (name !== 'play' && name !== 'end') {
-    for (let i = 0; i < SHOT_START_STEPS; i++) world.step(STEP);
-    return { screen: SCREEN_TITLE, best: 0 };
-  }
+  world.spawnBox(800, 760, 40, 40);
+  world.spawnBox(800, 690, 30, 30);
+  world.spawnBox(800, 620, 20, 20);
+  if (launch) world.getDynamicBodies().pop().linearVelocity.set(0, -500);
+}
+
+function runShot(name) {
+  stageTower(name !== 'start');
   const limit = name === 'end' ? SHOT_END_STEPS : SHOT_PLAY_STEPS;
-  for (let i = 0; i < limit; i++) {
-    world.step(STEP);
-  }
+  const steps = name === 'start' ? SHOT_START_STEPS : limit;
+  for (let i = 0; i < steps; i++) world.step(STEP);
   const dynamicBodies = world.getDynamicBodies().length;
   return { screen: SCREEN_PLAY, best: dynamicBodies };
 }
@@ -70,6 +87,7 @@ function runGame() {
 
   function startGame() {
     world.reset();
+    stageTower(false);
     accumulator = 0;
     screen = SCREEN_PLAY;
     announce('Physics Sandbox. Build with 1-6, Space to pause.');
@@ -87,14 +105,21 @@ function runGame() {
 
   function handleActions() {
     const actions = input.takeActions();
-    if (actions & 1 && (screen === SCREEN_TITLE || screen === SCREEN_PAUSED)) startGame();
-    else if (actions & 1 && screen === SCREEN_OVER) startGame();
-    else if (actions & 2 && screen === SCREEN_PLAY) {
+    if (actions & ACTION_RESET && (screen === SCREEN_PLAY || screen === SCREEN_PAUSED)) {
+      world.reset();
+      stageTower(false);
+      screen = SCREEN_PLAY;
+      announce('Reset. Press Space to pause.');
+      return;
+    }
+    if (!(actions & ACTION_PAUSE)) return;
+    if (screen === SCREEN_PLAY) {
       screen = SCREEN_PAUSED;
       announce('Paused. Press Space to resume.');
-    } else if (actions & (2 | 1) && screen === SCREEN_PAUSED) {
+    } else {
+      const wasTitle = screen === SCREEN_TITLE;
       screen = SCREEN_PLAY;
-      announce('Playing.');
+      announce(wasTitle ? 'Physics Sandbox. Press Space or click to start.' : 'Playing.');
     }
   }
 
@@ -103,11 +128,10 @@ function runGame() {
     const dt = Math.min((now - last) / 1000, MAX_FRAME);
     last = now;
 
-    // FPS calculation
     frameCount++;
     fpsTime += dt;
     if (fpsTime >= 1) {
-      fps = frameCount;
+      fps = Math.round(frameCount / fpsTime);
       frameCount = 0;
       fpsTime = 0;
     }
@@ -141,14 +165,11 @@ function runGame() {
 
 if (shot) {
   const scene = runShot(shot);
-  let painted = 0;
-  function paint() {
-    renderer.draw(world, input, scene.screen, scene.best, 60);
-    painted += 1;
-    if (painted < 2) requestAnimationFrame(paint);
-    else window.__shotReady = true;
-  }
-  requestAnimationFrame(paint);
+  // Paint twice and flip the ready flag synchronously (requestAnimationFrame is
+  // throttled in headless screenshots, so the gate must not depend on it).
+  renderer.draw(world, input, scene.screen, scene.best, 60);
+  renderer.draw(world, input, scene.screen, scene.best, 60);
+  window.__shotReady = true;
 } else {
   runGame();
 }

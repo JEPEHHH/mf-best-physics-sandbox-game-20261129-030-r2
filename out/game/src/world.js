@@ -325,7 +325,7 @@ export class SandboxWorld {
     for (let i = bodies.length - 1; i >= 0; i--) {
       if (bodies[i].type === BODY_DYNAMIC) return bodies[i];
     }
-    return bodies[0] || null;
+    return null;
   }
 
   /** Ray cast from point in direction. */
@@ -346,6 +346,11 @@ export class SandboxWorld {
   /** Get all dynamic bodies. */
   getDynamicBodies() {
     return this.physics.getBodies().filter(b => b.type === BODY_DYNAMIC);
+  }
+
+  /** Get all bodies including the static ground and walls. */
+  getBodies() {
+    return this.physics.getBodies();
   }
 
   /** Get all joints. */

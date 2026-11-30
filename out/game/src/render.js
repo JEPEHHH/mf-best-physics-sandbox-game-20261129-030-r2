@@ -50,17 +50,22 @@ function drawToolIcon(ctx, tool, x, y, size, color) {
   ctx.beginPath();
   const commands = path.split(/([MmLlHhVvCcSsQqTtAaZz])/).filter(c => c);
   let isFirst = true;
-  for (let i = 0; i < commands.length; i++) {
+  let i = 0;
+  while (i < commands.length) {
     const cmd = commands[i];
     if (/^[MmLlHhVvCcSsQqTtAaZz]$/.test(cmd)) {
-      const args = commands[++i].split(/[\s,]+/).filter(a => a).map(Number);
-      if (cmd === 'M' || cmd === 'm') { ctx.moveTo(args[0], args[1]); isFirst = false; }
-      else if (cmd === 'L' || cmd === 'l') { ctx.lineTo(args[0], args[1]); }
-      else if (cmd === 'H' || cmd === 'h') { ctx.lineTo(args[0], ctx._lastY || 0); }
-      else if (cmd === 'V' || cmd === 'v') { ctx.lineTo(ctx._lastX || 0, args[0]); }
-      else if (cmd === 'Z' || cmd === 'z') { ctx.closePath(); }
-      if (args.length >= 2) { ctx._lastX = args[args.length - 2]; ctx._lastY = args[args.length - 1]; }
+      if (cmd === 'Z' || cmd === 'z') {
+        ctx.closePath();
+      } else {
+        const args = commands[++i].split(/[\s,]+/).filter(a => a).map(Number);
+        if (cmd === 'M' || cmd === 'm') { ctx.moveTo(args[0], args[1]); isFirst = false; }
+        else if (cmd === 'L' || cmd === 'l') { ctx.lineTo(args[0], args[1]); }
+        else if (cmd === 'H' || cmd === 'h') { ctx.lineTo(args[0], ctx._lastY || 0); }
+        else if (cmd === 'V' || cmd === 'v') { ctx.lineTo(ctx._lastX || 0, args[0]); }
+        if (args.length >= 2) { ctx._lastX = args[args.length - 2]; ctx._lastY = args[args.length - 1]; }
+      }
     }
+    i += 1;
   }
   ctx.stroke();
   ctx.restore();

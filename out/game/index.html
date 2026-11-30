@@ -11,13 +11,12 @@
   .tool-btn { width: 40px; height: 40px; border: none; border-radius: 6px; background: #1a1f2e; color: #8b93a8; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s ease; position: relative; }
   .tool-btn:hover { background: #242b3e; color: #c8cfe3; transform: translateY(-1px); }
   .tool-btn.active { background: #2d6cdf; color: #fff; box-shadow: 0 0 0 2px #2d6cdf, 0 0 12px rgba(45,108,223,0.4); }
-  .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .tool-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .tool-btn .hotkey { position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: #5a6278; font-weight: 600; }
   .tool-btn.active .hotkey { color: #d0d8ff; }
-  #info { position: fixed; bottom: 12px; left: 12px; z-index: 10; background: rgba(20, 24, 35, 0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 12px; line-height: 1.5; max-width: 280px; backdrop-filter: blur(6px); }
-  #stats { position: fixed; bottom: 12px; right: 12px; z-index: 10; background: rgba(20, 24, 35, 0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 11px; font-family: ui-monospace, monospace; backdrop-filter: blur(6px); }
-  .toolbar-divider { width: 1px; background: #2a3042; margin: 4px 6px; }
+  #status { position: fixed; top: 12px; right: 12px; z-index: 10; background: rgba(20,24,35,0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 12px; max-width: 320px; backdrop-filter: blur(6px); }
+  #info { position: fixed; bottom: 12px; left: 12px; z-index: 10; background: rgba(20,24,35,0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 12px; line-height: 1.5; max-width: 280px; backdrop-filter: blur(6px); }
+  #stats { position: fixed; bottom: 12px; right: 12px; z-index: 10; background: rgba(20,24,35,0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 11px; font-family: ui-monospace, monospace; backdrop-filter: blur(6px); }
   @media (max-width: 700px) { #toolbar { top: 8px; left: 8px; right: 8px; transform: none; justify-content: flex-start; flex-wrap: wrap; } .tool-btn { width: 36px; height: 36px; } }
 </style>
 </head>
@@ -25,46 +24,38 @@
 <canvas id="game" aria-label="Physics Sandbox: left click to use tool, right click to pan, scroll to zoom"></canvas>
 <div id="toolbar" role="toolbar" aria-label="Tools">
   <button class="tool-btn active" data-tool="select" title="Select / Drag (1)" aria-label="Select tool (1)">
-    <svg viewBox="0 0 24 24"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M4 4l7 16 2.5-8.5L20 9.5 4 4z"/></svg>
     <span class="hotkey">1</span>
   </button>
   <button class="tool-btn" data-tool="box" title="Box (2)" aria-label="Box tool (2)">
-    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
     <span class="hotkey">2</span>
   </button>
   <button class="tool-btn" data-tool="circle" title="Circle (3)" aria-label="Circle tool (3)">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
     <span class="hotkey">3</span>
   </button>
   <button class="tool-btn" data-tool="polygon" title="Polygon (4)" aria-label="Polygon tool (4)">
-    <svg viewBox="0 0 24 24"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5"/></svg>
+    <svg viewBox="0 0 24 24"><polygon points="12 3 22 9 18 20 6 20 2 9"/></svg>
     <span class="hotkey">4</span>
   </button>
-  <div class="toolbar-divider" aria-hidden="true"></div>
-  <button class="tool-btn" data-tool="pin" title="Pin / Unpin (5)" aria-label="Pin tool (5)">
-    <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 17a4 4 0 0 1 0-8 4 4 0 0 1 6 0"/><circle cx="12" cy="9" r="2"/></svg>
+  <button class="tool-btn" data-tool="joint" title="Joint (5)" aria-label="Joint tool (5)">
+    <svg viewBox="0 0 24 24"><path d="M12 3v7M12 10v7M7 13h10M7 16h10"/></svg>
     <span class="hotkey">5</span>
   </button>
-  <button class="tool-btn" data-tool="delete" title="Delete (Del)" aria-label="Delete tool (Delete)">
-    <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-    <span class="hotkey">Del</span>
-  </button>
-  <div class="toolbar-divider" aria-hidden="true"></div>
-  <button class="tool-btn" data-tool="clear" title="Clear All (Shift+C)" aria-label="Clear all (Shift+C)">
-    <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M5 6v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
-    <span class="hotkey">⇧C</span>
-  </button>
-  <button class="tool-btn" data-tool="pause" title="Pause / Resume (Space)" aria-label="Pause simulation (Space)">
-    <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-    <span class="hotkey">Space</span>
-  </button>
-  <button class="tool-btn" data-tool="step" title="Step Frame (.)" aria-label="Step one frame (.)">
-    <svg viewBox="0 0 24 24"><polygon points="5 4 19 12 5 20"/></svg>
-    <span class="hotkey">.</span>
+  <button class="tool-btn" data-tool="delete" title="Delete (6)" aria-label="Delete tool (6)">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>
+    <span class="hotkey">6</span>
   </button>
 </div>
-<div id="info">Left-click: use tool • Right-drag: pan • Scroll: zoom • 1-5: tools • Space: pause • .: step • Del: delete • Shift+C: clear</div>
+<div id="status">Physics Sandbox. Press Space or click to start.</div>
+<div id="info">Left-click: use tool • Right-drag: pan • Scroll: zoom • 1-6: tools • Space: pause • R: reset</div>
 <div id="stats">bodies: 0 | constraints: 0 | fps: 0</div>
+<script>
+  window.__gameErrors = [];
+  window.addEventListener('error', (e) => { window.__gameErrors.push('ERR ' + (e.message || 'unknown') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0) + ':' + (e.colno || 0)); });
+  window.addEventListener('unhandledrejection', (e) => { window.__gameErrors.push('REJ ' + String(e.reason)); });
+</script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

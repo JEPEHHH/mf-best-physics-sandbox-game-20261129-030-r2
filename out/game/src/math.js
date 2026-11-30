@@ -43,11 +43,11 @@ export class Vec2 {
   /** Squared length. */
   len2() { return this.x * this.x + this.y * this.y; }
 
-  /** Normalize in place (returns length before). */
+  /** Normalize in place (returns this). */
   normalize() {
     const l = this.len();
     if (l > 0) { this.x /= l; this.y /= l; }
-    return l;
+    return this;
   }
   static normalize(v) {
     const l = v.len();
@@ -251,7 +251,7 @@ export const Geometry = {
       const ab = Vec2.sub(b, a);
       const t = Math.max(0, Math.min(1, Vec2.sub(circle, a).dot(ab) / ab.len2()));
       const closest = Vec2.add(a, Vec2.scale(ab, t));
-      const d2 = closest.dist2(circle);
+      const d2 = Vec2.sub(closest, circle).len2();
       if (d2 < closestDist2) {
         closestDist2 = d2;
         const nrm = Vec2.sub(circle, closest).normalize();

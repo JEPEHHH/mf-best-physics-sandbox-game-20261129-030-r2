@@ -1,6 +1,7 @@
 // Keyboard, mouse, and tool handling. Pure input processing, no game logic.
 
 import { Vec2 } from './math.js';
+import { BODY_DYNAMIC } from './physics.js';
 import {
   TOOL_SELECT, TOOL_BOX, TOOL_CIRCLE, TOOL_POLYGON, TOOL_JOINT, TOOL_DELETE,
   FIELD,
@@ -36,6 +37,16 @@ const TOOL_KEYS = {
   'Digit6': TOOL_DELETE,
 };
 
+/** Tool identifier to its action bit. */
+const TOOL_ACTION = {
+  [TOOL_SELECT]: ACTION_TOOL_SELECT,
+  [TOOL_BOX]: ACTION_TOOL_BOX,
+  [TOOL_CIRCLE]: ACTION_TOOL_CIRCLE,
+  [TOOL_POLYGON]: ACTION_TOOL_POLYGON,
+  [TOOL_JOINT]: ACTION_TOOL_JOINT,
+  [TOOL_DELETE]: ACTION_TOOL_DELETE,
+};
+
 /** Create input handler. */
 export function createInput(canvas, world) {
   const state = {
@@ -58,6 +69,7 @@ export function createInput(canvas, world) {
     currentTool: TOOL_SELECT,
     dragStartBody: null,
     jointPending: false,
+    jointAnchorA: null,
 
     // Camera
     camera: { x: FIELD.width / 2, y: FIELD.height / 2, zoom: 1 },
@@ -130,7 +142,7 @@ export function createInput(canvas, world) {
 
     switch (state.currentTool) {
       case TOOL_SELECT:
-        if (body && body.type !== 1) { // Not static
+        if (body && body.type === BODY_DYNAMIC) { // Not static
           state.dragStartBody = body;
           world.startDrag(body, state.mouseWorld);
         }
@@ -152,13 +164,17 @@ export function createInput(canvas, world) {
         break;
 
       case TOOL_JOINT:
-        if (body && body.type !== 1) {
+        if (body && body.type === BODY_DYNAMIC) {
           state.jointPending = world.startJoint(body, state.mouseWorld);
+          state.jointAnchorA = state.jointPending ? new Vec2(state.mouseWorld.x, state.mouseWorld.y) : null;
+        } else {
+          state.jointPending = false;
+          state.jointAnchorA = null;
         }
         break;
 
       case TOOL_DELETE:
-        if (body) {
+        if (body && body.type === BODY_DYNAMIC) {
           world.deleteBody(body);
         }
         break;
@@ -249,12 +265,13 @@ export function createInput(canvas, world) {
         case TOOL_JOINT:
           if (state.jointPending) {
             const body = world.getBodyAt(state.mouseWorld);
-            if (body && body.type !== 1) {
+            if (body && body.type === BODY_DYNAMIC) {
               world.completeJoint(body, state.mouseWorld);
             } else {
               world.cancelJoint();
             }
             state.jointPending = false;
+            state.jointAnchorA = null;
           }
           break;
       }
@@ -281,7 +298,7 @@ export function createInput(canvas, world) {
     // Tool shortcuts
     if (TOOL_KEYS[event.code]) {
       state.currentTool = TOOL_KEYS[event.code];
-      state.actions |= ACTION_TOOL_SELECT << (Object.values(TOOL_KEYS).indexOf(state.currentTool));
+      state.actions |= TOOL_ACTION[state.currentTool];
       return;
     }
 
@@ -367,9 +384,8 @@ export function createInput(canvas, world) {
   function isJointPending() { return state.jointPending; }
 
   /** Get joint anchor A. */
-  function getJointAnchorA(out = new Vec2()) {
-    if (state.jointAnchorA) out.set(state.jointAnchorA.x, state.jointAnchorA.y);
-    return out;
+  function getJointAnchorA() {
+    return state.jointAnchorA;
   }
 
   /** Get drag preview box. */

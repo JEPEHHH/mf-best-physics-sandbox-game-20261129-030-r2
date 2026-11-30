@@ -250,7 +250,10 @@ export class Body {
 
   /** Get world-space vector of a local vector. */
   getWorldVector(local, out = new Vec2()) {
-    return this.q.mulVec(local, out);
+    const xf = this.getTransform();
+    const v = xf.mulVec(local);
+    out.set(v.x, v.y);
+    return out;
   }
 
   /** Get local point from world point. */
@@ -261,7 +264,10 @@ export class Body {
 
   /** Get local vector from world vector. */
   getLocalVector(world, out = new Vec2()) {
-    return this.q.mulVecT(world, out);
+    const xf = this.getTransform();
+    const v = xf.mulVecT(world);
+    out.set(v.x, v.y);
+    return out;
   }
 
   /** Apply force at world point. */
