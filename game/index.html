@@ -3,58 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Physics Sandbox</title>
+<title>Grainfall — a physics sandbox</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0f14; font-family: system-ui, sans-serif; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #toolbar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 6px; background: rgba(20, 24, 35, 0.92); border: 1px solid #2a3042; border-radius: 10px; padding: 8px 10px; backdrop-filter: blur(6px); box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
-  .tool-btn { width: 40px; height: 40px; border: none; border-radius: 6px; background: #1a1f2e; color: #8b93a8; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s ease; position: relative; }
-  .tool-btn:hover { background: #242b3e; color: #c8cfe3; transform: translateY(-1px); }
-  .tool-btn.active { background: #2d6cdf; color: #fff; box-shadow: 0 0 0 2px #2d6cdf, 0 0 12px rgba(45,108,223,0.4); }
-  .tool-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .tool-btn .hotkey { position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: #5a6278; font-weight: 600; }
-  .tool-btn.active .hotkey { color: #d0d8ff; }
-  #status { position: fixed; top: 12px; right: 12px; z-index: 10; background: rgba(20,24,35,0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 12px; max-width: 320px; backdrop-filter: blur(6px); }
-  #info { position: fixed; bottom: 12px; left: 12px; z-index: 10; background: rgba(20,24,35,0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 12px; line-height: 1.5; max-width: 280px; backdrop-filter: blur(6px); }
-  #stats { position: fixed; bottom: 12px; right: 12px; z-index: 10; background: rgba(20,24,35,0.9); border: 1px solid #2a3042; border-radius: 8px; padding: 8px 12px; color: #8b93a8; font-size: 11px; font-family: ui-monospace, monospace; backdrop-filter: blur(6px); }
-  @media (max-width: 700px) { #toolbar { top: 8px; left: 8px; right: 8px; transform: none; justify-content: flex-start; flex-wrap: wrap; } .tool-btn { width: 36px; height: 36px; } }
+  :root {
+    --ink: #e7eefc;
+    --dim: #8ca0c4;
+    --panel: rgba(9, 14, 27, 0.86);
+    --edge: #2b3f66;
+    --accent: #4fc3ff;
+    --warm: #ffb648;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05070d; color: var(--ink); font: 13px/1.4 ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+  #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; backdrop-filter: blur(7px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); pointer-events: auto; }
+  #brand { position: fixed; top: 14px; left: 14px; padding: 10px 14px 11px; display: flex; flex-direction: column; gap: 2px; }
+  #brand b { font-size: 16px; letter-spacing: 0.16em; text-transform: uppercase; }
+  #brand b span { color: var(--accent); }
+  #brand small { color: var(--dim); font-size: 11px; letter-spacing: 0.04em; }
+  #stats { position: fixed; top: 14px; right: 14px; padding: 9px 13px; display: flex; gap: 14px; font: 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); }
+  #stats b { color: var(--ink); font-weight: 600; }
+  #stats .live { color: var(--good, #66e6a5); }
+  #palette { position: fixed; left: 14px; bottom: 14px; width: 236px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .tile { position: relative; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid transparent; border-radius: 7px; background: rgba(255, 255, 255, 0.03); color: var(--dim); font: inherit; text-align: left; cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease; }
+  .tile:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); transform: translateY(-1px); }
+  .tile.on { border-color: var(--swatch); background: rgba(79, 195, 255, 0.12); color: #fff; box-shadow: 0 0 0 1px var(--swatch), 0 0 16px -2px var(--swatch); }
+  .tile .dot { width: 11px; height: 11px; border-radius: 3px; background: var(--swatch); box-shadow: 0 0 8px -1px var(--swatch); flex: none; }
+  .tile .name { flex: 1; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+  .tile .count { font: 11px ui-monospace, monospace; color: var(--dim); }
+  .tile.rich .count { color: var(--ink); }
+  .tile .key { position: absolute; top: 2px; right: 4px; font: 9px ui-monospace, monospace; color: #4d5f80; }
+  #rail { position: fixed; left: 258px; bottom: 14px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .tool { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid transparent; border-radius: 7px; background: rgba(255, 255, 255, 0.03); color: var(--dim); font: inherit; font-weight: 600; cursor: pointer; }
+  .tool:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+  .tool.on { border-color: var(--warm); color: #fff; background: rgba(255, 182, 72, 0.14); }
+  .tool .key { font: 10px ui-monospace, monospace; color: #4d5f80; }
+  #brushbox { position: fixed; left: 14px; bottom: 250px; padding: 8px 10px; display: flex; align-items: center; gap: 9px; color: var(--dim); font: 11px ui-monospace, monospace; }
+  #brushbox button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.04); color: var(--ink); font: 14px/1 ui-monospace, monospace; cursor: pointer; }
+  #brushbox button:hover { background: rgba(79, 195, 255, 0.16); }
+  #active { font-weight: 700; color: var(--ink); }
+  #scene { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 6px 13px; border-radius: 20px; background: rgba(9, 14, 27, 0.8); border: 1px solid var(--edge); color: var(--dim); font: 11px ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; }
+  #hints { position: fixed; right: 14px; bottom: 14px; max-width: 240px; padding: 9px 12px; color: var(--dim); font-size: 11px; line-height: 1.6; }
+  #hints kbd { color: var(--ink); font: 10px ui-monospace, monospace; border: 1px solid var(--edge); border-radius: 4px; padding: 1px 4px; }
+  #paused { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 30px; letter-spacing: 0.3em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8); }
+  #paused[hidden] { display: none; }
+  @media (max-width: 760px) { #hints, #scene { display: none; } #palette { width: 190px; } #rail { left: 212px; } #brushbox { bottom: 262px; } }
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Physics Sandbox: left click to use tool, right click to pan, scroll to zoom"></canvas>
-<div id="toolbar" role="toolbar" aria-label="Tools">
-  <button class="tool-btn active" data-tool="select" title="Select / Drag (1)" aria-label="Select tool (1)">
-    <svg viewBox="0 0 24 24"><path d="M4 4l7 16 2.5-8.5L20 9.5 4 4z"/></svg>
-    <span class="hotkey">1</span>
-  </button>
-  <button class="tool-btn" data-tool="box" title="Box (2)" aria-label="Box tool (2)">
-    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
-    <span class="hotkey">2</span>
-  </button>
-  <button class="tool-btn" data-tool="circle" title="Circle (3)" aria-label="Circle tool (3)">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
-    <span class="hotkey">3</span>
-  </button>
-  <button class="tool-btn" data-tool="polygon" title="Polygon (4)" aria-label="Polygon tool (4)">
-    <svg viewBox="0 0 24 24"><polygon points="12 3 22 9 18 20 6 20 2 9"/></svg>
-    <span class="hotkey">4</span>
-  </button>
-  <button class="tool-btn" data-tool="joint" title="Joint (5)" aria-label="Joint tool (5)">
-    <svg viewBox="0 0 24 24"><path d="M12 3v7M12 10v7M7 13h10M7 16h10"/></svg>
-    <span class="hotkey">5</span>
-  </button>
-  <button class="tool-btn" data-tool="delete" title="Delete (6)" aria-label="Delete tool (6)">
-    <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg>
-    <span class="hotkey">6</span>
-  </button>
+<canvas id="canvas" aria-label="Grainfall physics sandbox. Click to pour sand, right-hand panel lists nine materials."></canvas>
+<div id="hud">
+  <div id="brand" class="panel"><b>Grain<span>fall</span></b><small>physics sandbox · 9 materials · pour, build, burn</small></div>
+  <div id="stats" class="panel"><span>fps <b id="fps">60</b></span><span>grains <b id="grains" class="live">0</b></span><span>now <b id="active">Sand</b></span></div>
+  <div id="brushbox" class="panel"><button id="size-down" type="button" aria-label="smaller brush">−</button><span id="brush">brush 7</span><button id="size-up" type="button" aria-label="bigger brush">+</button></div>
+  <div id="palette" class="panel" role="toolbar" aria-label="Materials"></div>
+  <div id="rail" class="panel" role="toolbar" aria-label="Tools"></div>
+  <div id="scene" aria-live="polite">dune collapse</div>
+  <div id="hints" class="panel">
+    <kbd>1</kbd>–<kbd>9</kbd> material · <kbd>[</kbd> <kbd>]</kbd> brush<br>
+    <kbd>F</kbd> ignite · <kbd>E</kbd> erase · <kbd>B</kbd> brush<br>
+    <kbd>Space</kbd> pause · <kbd>R</kbd> replay · <kbd>⌫</kbd> wipe
+  </div>
+  <div id="paused" hidden>paused</div>
 </div>
-<div id="status">Physics Sandbox. Press Space or click to start.</div>
-<div id="info">Left-click: use tool • Right-drag: pan • Scroll: zoom • 1-6: tools • Space: pause • R: reset</div>
-<div id="stats">bodies: 0 | constraints: 0 | fps: 0</div>
 <script>
   window.__gameErrors = [];
-  window.addEventListener('error', (e) => { window.__gameErrors.push('ERR ' + (e.message || 'unknown') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0) + ':' + (e.colno || 0)); });
-  window.addEventListener('unhandledrejection', (e) => { window.__gameErrors.push('REJ ' + String(e.reason)); });
+  window.addEventListener('error', (e) => window.__gameErrors.push('ERR ' + (e.message || '?') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || 0)));
+  window.addEventListener('unhandledrejection', (e) => window.__gameErrors.push('REJ ' + String(e.reason)));
 </script>
 <script type="module" src="./src/main.js"></script>
 </body>
